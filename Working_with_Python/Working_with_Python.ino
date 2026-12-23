@@ -150,7 +150,7 @@ void loop() {
   }
   */
 
-  /*
+  
   // Getting the mechanical rotor position
   float bx = hallSensor.getXData();
   float by = hallSensor.getYData();
@@ -158,6 +158,6 @@ void loop() {
 
   Serial.print("Angle:"); Serial.println(angleDeg);
   Serial.print("Angle (estimated):"); Serial.println(motor.shaft_angle * 180.0f / PI);
-  */
+  
   
 }
