@@ -22,28 +22,35 @@
 
 float offA = 0, offB = 0, offC = 0;   // zero-current readings (mV)
 
-
 BLDCMotor motor = BLDCMotor(7);
 BLDCDriver6PWM driver = BLDCDriver6PWM(uh16, ul17, vh18, vl23, wh19, wl33, curSense);
 TMAG5273 hallSensor;
 
 float target_velocity = 0.0;
 bool motorOn = false;
+bool pythonControl = false;
+unsigned long lastMsgTime = 0;
 
 Commander command = Commander(Serial);
 void doTarget(char* cmd) {
+
+  // Keeping the track of time when the new Msg on Serial is received
+  lastMsgTime = millis();
+  pythonControl = true;
+
   command.scalar(&target_velocity, cmd);
   if (target_velocity != 0 && !motorOn) {
     motorOn = true;
     motor.enable();
   }
 }
-void doLimit(char* cmd)  { command.scalar(&motor.voltage_limit, cmd); }
+void doLimit(char* cmd)  {command.scalar(&motor.voltage_limit, cmd); }
 
 // flags set by interrupts
 volatile bool btn1Pressed = false;
 volatile bool btn2Pressed = false;
 unsigned long lastPressTime = 0;
+
 
 void IRAM_ATTR isr1() { btn1Pressed = true; }   // only set flag
 void IRAM_ATTR isr2() { btn2Pressed = true; }   // only set flag
@@ -113,6 +120,14 @@ void loop() {
     }
   }
 
+  if (pythonControl && motorOn && millis() - lastMsgTime > 500){
+    motorOn = false;
+    pythonControl = false;
+    target_velocity = 0;
+    motor.disable();
+    Serial.println("No Msg received from Python");
+  }
+
   // --- Direction button ---
   if (btn1Pressed) {
     btn1Pressed = false;
@@ -150,7 +165,7 @@ void loop() {
   }
   */
 
-  
+  /*
   // Getting the mechanical rotor position
   float bx = hallSensor.getXData();
   float by = hallSensor.getYData();
@@ -158,6 +173,5 @@ void loop() {
 
   Serial.print("Angle:"); Serial.println(angleDeg);
   Serial.print("Angle (estimated):"); Serial.println(motor.shaft_angle * 180.0f / PI);
-  
-  
-}
+  */
+} 

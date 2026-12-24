@@ -10,17 +10,22 @@ Setup:
 
 import sys
 import time
+import threading
 
 import serial
 
 PORT = "COM4"        # change to your board's port (Arduino IDE: Tools -> Port)
 BAUD = 115200        # must match Serial.begin() in the sketch
 MAX_SPEED = 20.0     # rad/s, safety limit for the gimbal motor
+MSG_RASTER = 0.1     # Serial Msg from Python should be sent every 100ms 
 
+current_speed = 0.0  # The target speed command which is shared between the two threads
+running = False       # The flag which would tell when the heartbeat of the serial message should stop
 
-def send_speed(ser, speed):
-    ser.write(f"T{speed}\n".encode())
-
+def heartbeat(ser):
+    while running:
+        ser.write(f"T{current_speed}\n".encode())
+        time.sleep(MSG_RASTER)
 
 def read_reply(ser):
     time.sleep(0.1)  # give the board a moment to answer
@@ -30,6 +35,7 @@ def read_reply(ser):
 
 
 def main():
+    global current_speed, running
     try:
         ser = serial.Serial(PORT, BAUD, timeout=0.1)
     except serial.SerialException as e:
@@ -43,7 +49,11 @@ def main():
 
     print(f"Type a target speed in rad/s (-{MAX_SPEED} to {MAX_SPEED}), or 'q' to quit.")
 
-    try:
+    t = threading.Thread(target = heartbeat, args =(ser,), daemon = True)
+    running = True
+    t.start()
+    
+    try:    
         while True:
             text = input("Speed> ").strip()
 
@@ -51,26 +61,29 @@ def main():
                 break
 
             try:
-                speed = float(text)
+                current_speed = float(text)
             except ValueError:
                 print("Please enter a number, e.g. 5 or -3")
                 continue
 
-            if abs(speed) > MAX_SPEED:
-                speed = MAX_SPEED if speed > 0 else -MAX_SPEED
-                print(f"Limited to {speed} rad/s")
-
-            send_speed(ser, speed)
+            if abs(current_speed) > MAX_SPEED:
+                current_speed = MAX_SPEED if current_speed > 0 else -MAX_SPEED
+                print(f"Limited to {current_speed} rad/s")
+                
             read_reply(ser)
 
     except KeyboardInterrupt:
         print()  # Ctrl+C pressed
 
     finally:
-        send_speed(ser, 0)     # always stop the motor when leaving
+        running = False
+        t.join()
+        ser.write(f"T{0}\n".encode())     # always stop the motor when leaving
         ser.close()
         print("Motor stopped, port closed.")
 
 
 if __name__ == "__main__":
+    
     main()
+    
