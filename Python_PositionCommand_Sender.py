@@ -19,12 +19,12 @@ BAUD = 115200        # must match Serial.begin() in the sketch
 MAX_SPEED = 20.0     # rad/s, safety limit for the gimbal motor
 MSG_RASTER = 0.1     # Serial Msg from Python should be sent every 100ms 
 
-current_speed = 0.0  # The target speed command which is shared between the two threads
+current_position = 0.0  # The target position command which is shared between the two threads
 running = False       # The flag which would tell when the heartbeat of the serial message should stop
 
 def heartbeat(ser):
     while running:
-        ser.write(f"T{current_speed}\n".encode())
+        ser.write(f"T{current_position}\n".encode())
         time.sleep(MSG_RASTER)
 
 def read_reply(ser):
@@ -35,7 +35,7 @@ def read_reply(ser):
 
 
 def main():
-    global current_speed, running
+    global current_position, running
     try:
         ser = serial.Serial(PORT, BAUD, timeout=0.1)
     except serial.SerialException as e:
@@ -55,20 +55,20 @@ def main():
     
     try:    
         while True:
-            text = input("Speed> ").strip()
+            text = input("Position> ").strip()
 
             if text.lower() in ("q", "quit", "exit"):
                 break
 
             try:
-                current_speed = float(text)
+                current_position = float(text)
             except ValueError:
                 print("Please enter a number, e.g. 5 or -3")
                 continue
 
-            if abs(current_speed) > MAX_SPEED:
-                current_speed = MAX_SPEED if current_speed > 0 else -MAX_SPEED
-                print(f"Limited to {current_speed} rad/s")
+            if abs(current_position) > MAX_SPEED:
+                current_position = MAX_SPEED if current_position > 0 else -MAX_SPEED
+                print(f"Limited to {current_position} rad/s")
                 
             read_reply(ser)
 
