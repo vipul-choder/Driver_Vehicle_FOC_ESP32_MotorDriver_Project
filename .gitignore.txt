@@ -1,0 +1,20 @@
+# ---------- STM32CubeIDE ----------
+Debug/
+Release/
+*.launch
+
+# ---------- MATLAB / Simulink ----------
+slprj/
+*_ert_rtw/
+*_grt_rtw/
+*.slxc
+*.autosave
+*.asv
+
+# ---------- Python ----------
+__pycache__/
+*.pyc
+
+# ---------- Windows ----------
+Thumbs.db
+desktop.ini
