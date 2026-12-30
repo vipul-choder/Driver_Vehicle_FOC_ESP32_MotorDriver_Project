@@ -1,7 +1,7 @@
 # Driver\_Vehicle\_FOC\_ESP32\_MotorDriver\_Project
 
 A repository for a project that I am building with on my computer in the Winter vacation 2026.
-I am working with Sparkfun IoT Motor Driver with FOC, a MATLAB Vehicle model which would be flashed onto an STM32 Nucleo Board to imitate a Electric Vehicle powertrain and a driver.
+I am working with Sparkfun IoT Motor Driver with FOC Control implemented on its motor, a MATLAB Vehicle model with a state machine for drive mode selection integrated and flashed onto an STM32 Nucleo Board. The whole system is supposed to imitate an electric vehicle powertrain with a driver.
 
 The project has four domains:
 
